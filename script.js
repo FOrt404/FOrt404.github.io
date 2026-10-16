@@ -1,7 +1,17 @@
 // Current year in the footer
 const year = document.getElementById("year");
 
-year.textContent = `© ${new Date().getFullYear()} • Made with 💙 by FOrt404. • All rights reserved.`;
+year.textContent = `© ${new Date().getFullYear()}`;
+
+function parseTwemoji(element) {
+    if (window.twemoji) {
+        window.twemoji.parse(element, {
+            base: "https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/",
+            folder: "svg",
+            ext: ".svg"
+        });
+    }
+}
 
 const musicToggle = document.getElementById("music-toggle");
 const musicControl = document.getElementById("music-control");
@@ -221,6 +231,11 @@ const statusLink = document.getElementById("status-link");
 const fallbackStatus = "probably playing :3";
 const secondaryFallbackStatus = "online :3";
 
+function setStatusText(text) {
+    statusText.textContent = text;
+    parseTwemoji(statusText);
+}
+
 function setStatusVisual(discordStatus) {
     const normalizedStatus = discordStatus || "online";
 
@@ -268,7 +283,7 @@ function getPresenceText(data) {
 
 async function updateDiscordStatus() {
     if (!DISCORD_USER_ID || DISCORD_USER_ID === "YOUR_DISCORD_USER_ID") {
-        statusText.textContent = fallbackStatus;
+        setStatusText(fallbackStatus);
         setStatusVisual("online");
         statusLink.dataset.href = "https://discord.com/";
         return;
@@ -289,14 +304,14 @@ async function updateDiscordStatus() {
         }
 
         const presenceText = getPresenceText(data);
-        statusText.textContent = presenceText;
+        setStatusText(presenceText);
         setStatusVisual(data.discord_status || "offline");
         statusLink.dataset.href = `https://discord.com/users/${DISCORD_USER_ID}`;
     } catch (error) {
         console.warn("Discord status unavailable:", error);
 
         const isUserMissing = String(error).includes("404") || String(error).includes("No status data returned");
-        statusText.textContent = isUserMissing ? secondaryFallbackStatus : fallbackStatus;
+        setStatusText(isUserMissing ? secondaryFallbackStatus : fallbackStatus);
         setStatusVisual("online");
         statusLink.dataset.href = `https://discord.com/users/${DISCORD_USER_ID}`;
     }
@@ -373,6 +388,7 @@ function createSkyEffects() {
 }
 
 createSkyEffects();
+parseTwemoji(document.body);
 
 
 // Make tags and links tilt toward the cursor.

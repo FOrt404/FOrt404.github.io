@@ -83,6 +83,13 @@ body {
     overscroll-behavior-y: none;
 }
 
+img.emoji {
+    width: 1em;
+    height: 1em;
+    margin: 0 0.05em 0 0.1em;
+    vertical-align: -0.1em;
+}
+
 
 /* =========================
    Background
@@ -1202,6 +1209,17 @@ footer {
     font-size: 13px;
 
     line-height: 1.7;
+}
+
+.twemoji-attribution {
+    color: #8dccff;
+    text-decoration: none;
+}
+
+.twemoji-attribution:hover,
+.twemoji-attribution:focus-visible {
+    color: #ffffff;
+    text-decoration: underline;
 }
 
 .footer-contact {
