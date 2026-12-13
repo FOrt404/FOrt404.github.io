@@ -18,6 +18,25 @@ const musicControl = document.getElementById("music-control");
 const musicVolume = document.getElementById("music-volume");
 const musicTrack = document.getElementById("music-track");
 const musicTrackName = document.getElementById("music-track-name");
+
+const siteNav = document.querySelector(".site-nav");
+let lastScrollY = window.scrollY;
+
+window.addEventListener("scroll", () => {
+    const currentScrollY = window.scrollY;
+    const scrollDelta = currentScrollY - lastScrollY;
+
+    if (currentScrollY <= 0) {
+        siteNav.classList.remove("is-hidden");
+        musicControl.classList.remove("is-hidden");
+        lastScrollY = currentScrollY;
+    } else if (Math.abs(scrollDelta) > 6) {
+        siteNav.classList.toggle("is-hidden", scrollDelta > 0);
+        musicControl.classList.toggle("is-hidden", scrollDelta > 0);
+        lastScrollY = currentScrollY;
+    }
+}, { passive: true });
+
 const backgroundMusic = new Audio();
 const musicManifestPath = "music/playlist.json";
 backgroundMusic.volume = Number(musicVolume.value);
@@ -185,6 +204,10 @@ document.querySelectorAll("a[href]").forEach((link) => {
         return;
     }
 
+    if (link.closest(".site-nav")) {
+        return;
+    }
+
     function showUrlTooltip() {
         urlTooltip.textContent = link.dataset.href;
         urlTooltip.classList.add("is-visible");
@@ -222,111 +245,18 @@ username.addEventListener("pointerleave", () => {
     copyCount = 0;
 });
 
-// Configure your Discord user ID here to enable the live presence widget.
-const DISCORD_USER_ID = "541605282942418964";
-const statusText = document.getElementById("status-text");
-const statusDot = document.getElementById("status-dot");
-const statusLink = document.getElementById("status-link");
-
-const fallbackStatus = "probably playing :3";
-const secondaryFallbackStatus = "online :3";
-
-function setStatusText(text) {
-    statusText.textContent = text;
-    parseTwemoji(statusText);
-}
-
-function setStatusVisual(discordStatus) {
-    const normalizedStatus = discordStatus || "online";
-
-    statusDot.classList.remove("online", "idle", "dnd", "offline");
-    statusDot.classList.add(normalizedStatus);
-}
-
-function getPresenceText(data) {
-    if (!data || !data.activities) {
-        return fallbackStatus;
-    }
-
-    const activities = [...data.activities].sort((a, b) => Number(b.timestamps?.start) - Number(a.timestamps?.start));
-    const activeActivity = activities.find((activity) => activity.type !== 4) || activities[0];
-
-    if (!activeActivity) {
-        return data.discord_status === "online" ? "Online" :
-            data.discord_status === "idle" ? "Idle" :
-            data.discord_status === "dnd" ? "Do not disturb" :
-            fallbackStatus;
-    }
-
-    if (activeActivity.type === 2 && activeActivity.state) {
-        return `Listening to ${activeActivity.details || "music"}`;
-    }
-
-    if (activeActivity.type === 0 && activeActivity.name) {
-        return `Playing ${activeActivity.name}`;
-    }
-
-    if (activeActivity.type === 1 && activeActivity.name) {
-        return `Streaming ${activeActivity.name}`;
-    }
-
-    if (activeActivity.type === 3 && activeActivity.name) {
-        return `Watching ${activeActivity.name}`;
-    }
-
-    if (activeActivity.state) {
-        return activeActivity.state;
-    }
-
-    return activeActivity.name || fallbackStatus;
-}
-
-async function updateDiscordStatus() {
-    if (!DISCORD_USER_ID || DISCORD_USER_ID === "YOUR_DISCORD_USER_ID") {
-        setStatusText(fallbackStatus);
-        setStatusVisual("online");
-        statusLink.dataset.href = "https://discord.com/";
-        return;
-    }
-
-    try {
-        const response = await fetch(`https://api.lanyard.rest/v1/users/${DISCORD_USER_ID}`);
-
-        if (!response.ok) {
-            throw new Error(`Status request failed: ${response.status}`);
-        }
-
-        const payload = await response.json();
-        const data = payload?.data;
-
-        if (!data) {
-            throw new Error("No status data returned");
-        }
-
-        const presenceText = getPresenceText(data);
-        setStatusText(presenceText);
-        setStatusVisual(data.discord_status || "offline");
-        statusLink.dataset.href = `https://discord.com/users/${DISCORD_USER_ID}`;
-    } catch (error) {
-        console.warn("Discord status unavailable:", error);
-
-        const isUserMissing = String(error).includes("404") || String(error).includes("No status data returned");
-        setStatusText(isUserMissing ? secondaryFallbackStatus : fallbackStatus);
-        setStatusVisual("online");
-        statusLink.dataset.href = `https://discord.com/users/${DISCORD_USER_ID}`;
-    }
-}
-
-updateDiscordStatus();
-setInterval(updateDiscordStatus, 30000);
-
-
 // Add or remove image paths here to change the random backgrounds.
 const backgroundImages = [
     "/images/cat1.jpg",
     "/images/cat2.png",
+    "/images/cat3.jpg",
+    "/images/cat4.jpg",
     "/images/catdrool.png",
-    "/images/avataranime.png"
+    "/images/cathi.jpg",
+    "/images/catwalk.png",
+    "/images/catyuki2.jpg",
+    "/images/beyourself.png",
+    "/images/ogerlabs.png"
 ];
 
 const background = document.querySelector(".background");
@@ -392,7 +322,7 @@ parseTwemoji(document.body);
 
 
 // Make tags and links tilt toward the cursor.
-document.querySelectorAll(".tags span, .links a, .status, .profile-flags a, .footer-contact").forEach((element) => {
+document.querySelectorAll(".tags span, .links a, .profile-flags a, .footer-contact").forEach((element) => {
     element.addEventListener("pointermove", (event) => {
         const bounds = element.getBoundingClientRect();
         const x = (event.clientX - bounds.left) / bounds.width - 0.5;
